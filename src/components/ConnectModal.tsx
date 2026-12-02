@@ -321,30 +321,30 @@ export const ConnectModal: React.FC = () => {
         </div>
 
         {/* Mode Tabs */}
-        <div className="flex gap-2 border-b border-[var(--border-subtle)] px-5 py-2.5">
+        <div className="sky-no-scrollbar flex gap-2 overflow-x-auto border-b border-[var(--border-subtle)] px-3 py-2.5 sm:px-5">
           <button
             type="button"
             onClick={() => openConnectModal("devices")}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold transition ${
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-bold transition sm:px-4 sm:text-xs ${
               connectTab === "devices"
-                ? "bg-[#0EA5E9] text-white shadow"
+                ? "bg-[var(--accent-primary)] text-[var(--bg-app)] shadow"
                 : "bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             <Wifi className="h-3.5 w-3.5" />
-            Wi-Fi &amp; Cast Devices ({lanPeers.length + cloudOnlyDevices.length})
+            Wi-Fi &amp; devices ({lanPeers.length + cloudOnlyDevices.length})
           </button>
           <button
             type="button"
             onClick={() => openConnectModal("cloud")}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold transition ${
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-bold transition sm:px-4 sm:text-xs ${
               connectTab === "cloud"
-                ? "bg-[#1DB954] text-black shadow"
+                ? "bg-[var(--accent-green)] text-[#04121c] shadow"
                 : "bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             <Cloud className="h-3.5 w-3.5" />
-            Cloud Sync &amp; TV Pair Code
+            Cloud &amp; TV pairing
           </button>
         </div>
 

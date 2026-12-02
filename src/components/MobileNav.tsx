@@ -12,20 +12,29 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   onSelectTab,
 }) => {
   const items: { id: NavTab; label: string; icon: React.ReactNode }[] = [
-    { id: "home", label: "Home", icon: <Home className="h-5 w-5" /> },
-    { id: "search", label: "Search", icon: <Search className="h-5 w-5" /> },
-    { id: "library", label: "Library", icon: <Library className="h-5 w-5" /> },
+    { id: "home", label: "Home", icon: <Home className="h-[18px] w-[18px]" /> },
+    {
+      id: "search",
+      label: "Search",
+      icon: <Search className="h-[18px] w-[18px]" />,
+    },
+    {
+      id: "library",
+      label: "Library",
+      icon: <Library className="h-[18px] w-[18px]" />,
+    },
     {
       id: "settings",
       label: "Settings",
-      icon: <Settings className="h-5 w-5" />,
+      icon: <Settings className="h-[18px] w-[18px]" />,
     },
   ];
 
   return (
     <nav
-      className="sky-surface flex shrink-0 items-center justify-around border-t px-2 py-2 md:hidden"
+      className="sky-surface flex shrink-0 items-center justify-around gap-1 border-t px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden"
       style={{ borderColor: "var(--border-subtle)" }}
+      aria-label="Primary navigation"
     >
       {items.map((item) => {
         const active = activeTab === item.id;
@@ -33,13 +42,21 @@ export const MobileNav: React.FC<MobileNavProps> = ({
           <button
             key={item.id}
             onClick={() => onSelectTab(item.id)}
-            className="flex flex-col items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-medium transition-colors"
-            style={{
-              color: active ? "var(--accent-primary)" : "var(--text-secondary)",
-            }}
+            aria-current={active ? "page" : undefined}
+            className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-2 py-1 text-[10px] font-semibold transition-colors ${
+              active
+                ? "bg-[var(--bg-subtle)] text-[var(--accent-primary)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+            }`}
           >
-            {item.icon}
-            <span>{item.label}</span>
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                active ? "bg-[var(--accent-soft)]" : ""
+              }`}
+            >
+              {item.icon}
+            </span>
+            <span className="truncate">{item.label}</span>
           </button>
         );
       })}

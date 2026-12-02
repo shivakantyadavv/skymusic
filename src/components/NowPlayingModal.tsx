@@ -397,8 +397,8 @@ export const NowPlayingModal: React.FC = () => {
 
       {/* Top Header */}
       <header
-        className={`relative z-10 flex shrink-0 items-center justify-between ${
-          tvMode ? "px-6 py-2.5" : "px-4 py-4 md:px-8"
+        className={`relative z-10 flex shrink-0 items-center justify-between gap-2 ${
+          tvMode ? "px-6 py-2.5" : "px-3 py-3 md:px-8 md:py-4"
         }`}
       >
         <button
@@ -419,39 +419,38 @@ export const NowPlayingModal: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <AtmosToggleButton compact />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <span className="hidden sm:inline-flex">
+            <AtmosToggleButton compact />
+          </span>
 
           <button
             type="button"
             onClick={() => openConnectModal("devices")}
-            className={`relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] transition hover:bg-[var(--bg-subtle-hover)] ${
+            className={`hidden h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] transition hover:bg-[var(--bg-subtle-hover)] sm:flex ${
               activeCastTarget
-                ? "bg-[#1DB954]/20 text-[#1DB954]"
+                ? "bg-[var(--accent-green)]/20 text-[var(--accent-green)]"
                 : "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
             }`}
-            title="Connect, Sync & Cast to TV"
+            title={`Connect, Sync & Cast to TV${
+              onlineCount > 0 ? ` • ${onlineCount} online` : ""
+            }`}
             aria-label="Connect, Sync & Cast to TV"
           >
             <MonitorSmartphone className="h-4 w-4" />
-            {onlineCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#1DB954] px-1 text-[9px] font-bold text-black">
-                {onlineCount}
-              </span>
-            )}
           </button>
 
           <button
             onClick={() => setShowLyrics((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-xs font-bold transition sm:px-3.5 ${
               showLyrics
-                ? "bg-[#0EA5E9] text-white shadow-lg shadow-[#0EA5E9]/30"
+                ? "bg-[var(--accent-primary)] text-[var(--bg-app)] shadow-lg shadow-[var(--accent-glow)]"
                 : "border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)]"
             }`}
             title="Toggle Lyrics"
           >
             <AlignLeft className="h-4 w-4" />
-            <span>Lyrics</span>
+            <span className="hidden sm:inline">Lyrics</span>
           </button>
 
           <button
@@ -459,7 +458,7 @@ export const NowPlayingModal: React.FC = () => {
               setNowPlayingOpen(false);
               setQueueOpen(true);
             }}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle-hover)]"
+            className="sky-icon-btn !h-9 !w-9"
             title="Open Queue"
             aria-label="Open Queue"
           >
@@ -530,7 +529,7 @@ export const NowPlayingModal: React.FC = () => {
             ) : (
               <>
                 <div className="col-span-5 flex items-center justify-center">
-                  <div className="aspect-square w-full max-w-[270px] overflow-hidden rounded-3xl shadow-2xl ring-1 ring-[var(--border-subtle)]">
+                  <div className="aspect-square w-full max-w-[min(270px,40vh)] overflow-hidden rounded-3xl shadow-2xl ring-1 ring-[var(--border-subtle)]">
                     <img
                       src={currentTrack.albumArt}
                       alt={currentTrack.album}
@@ -589,9 +588,9 @@ export const NowPlayingModal: React.FC = () => {
           </div>
         ) : (
           /* Standard Desktop & Mobile Layout */
-          <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-5 pb-6 md:px-10">
+          <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-y-auto px-5 pb-6 md:px-10">
             <div
-              className={`grid min-h-0 flex-1 items-center gap-6 transition-all duration-300 ${
+              className={`my-auto grid w-full items-center gap-6 py-2 transition-all duration-300 ${
                 showLyrics ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1"
               }`}
             >
@@ -601,7 +600,7 @@ export const NowPlayingModal: React.FC = () => {
                   showLyrics ? "hidden lg:flex" : "flex"
                 }`}
               >
-                <div className="w-full max-w-xs sm:max-w-sm">
+                <div className="w-full max-w-[min(20rem,42vh)] sm:max-w-[min(24rem,44vh)]">
                   <div className="aspect-square w-full overflow-hidden rounded-2xl shadow-2xl ring-1 ring-[var(--border-subtle)]">
                     <img
                       src={currentTrack.albumArt}
@@ -661,7 +660,7 @@ export const NowPlayingModal: React.FC = () => {
             </div>
 
             {/* Bottom Controls Inside Now Playing */}
-            <div className="mx-auto mt-4 w-full max-w-xl shrink-0 space-y-3">
+            <div className="mx-auto mt-6 w-full max-w-xl shrink-0 space-y-3">
               {showLyrics && (
                 <div className="flex items-center justify-between gap-3 lg:hidden">
                   <div className="flex min-w-0 items-center gap-2.5">

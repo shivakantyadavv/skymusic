@@ -51,23 +51,53 @@ interface ThemeOption {
 const THEME_OPTIONS: ThemeOption[] = [
   {
     id: "dark",
-    label: "Dark Mode",
+    label: "Dark mode",
     description: "Deep slate & charcoal",
     icon: Moon,
   },
   {
     id: "light",
-    label: "Light Mode",
+    label: "Light mode",
     description: "Crisp daylight contrast",
     icon: Sun,
   },
   {
     id: "glass",
-    label: "Glass Effect",
+    label: "Glass effect",
     description: "Frosted aurora & blur",
     icon: Sparkles,
   },
 ];
+
+const SettingsSection: React.FC<{
+  icon: React.ReactNode;
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ icon, title, description, action, children }) => (
+  <section className="sky-panel p-4 sm:p-5">
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
+          {icon}
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-[15px] font-bold text-[var(--text-primary)]">
+            {title}
+          </h3>
+          {description && (
+            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {description}
+            </p>
+          )}
+        </div>
+      </div>
+      {action}
+    </div>
+    {children}
+  </section>
+);
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdateFound,
@@ -129,32 +159,38 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 pb-8">
-      <div>
-        <h2 className="text-2xl font-bold text-[var(--text-primary)]">
-          Settings
-        </h2>
-        <p className="text-sm text-[var(--text-secondary)]">
-          Customize theme appearance, local music, audio cache, and app updates.
-        </p>
-      </div>
-
-      {/* Appearance & Theme */}
-      <section className="sky-card rounded-2xl p-5">
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#8B5CF6] text-white">
-            <Palette className="h-5 w-5" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-[var(--text-primary)]">
-              Appearance &amp; Theme
-            </h3>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Switch instantly between Dark, Light, and frosted Glassmorphism.
-            </p>
+    <div className="mx-auto max-w-3xl space-y-5 pb-8">
+      {/* Header */}
+      <section className="sky-hero p-5 sm:p-6">
+        <div className="relative z-10">
+          <p className="sky-eyebrow">Preferences</p>
+          <h1 className="mt-2 text-[26px] font-extrabold leading-tight tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            Settings
+          </h1>
+          <p className="mt-2 max-w-xl text-[13px] text-[var(--text-secondary)]">
+            Fine-tune the look, sound and sync behaviour of your Skymusic
+            experience.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <span className="sky-pill sky-pill-accent">
+              {theme === "glass" ? "Glass theme" : theme === "light" ? "Light theme" : "Dark theme"}
+            </span>
+            <span className="sky-pill">
+              {atmosPreset === "off" ? "Atmos off" : `Atmos ${atmosPreset}`}
+            </span>
+            <span className="sky-pill">
+              {tvMode ? "TV mode" : "Standard mode"}
+            </span>
           </div>
         </div>
+      </section>
 
+      {/* Appearance */}
+      <SettingsSection
+        icon={<Palette className="h-5 w-5" />}
+        title="Appearance & theme"
+        description="Switch instantly between dark, light and frosted glassmorphism."
+      >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {THEME_OPTIONS.map((opt) => {
             const Icon = opt.icon;
@@ -166,15 +202,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="button"
                 onClick={() => setTheme(opt.id)}
                 aria-pressed={selected}
-                className={`group relative flex flex-col overflow-hidden rounded-xl border p-3 text-left transition-all ${
+                className={`group flex flex-col overflow-hidden rounded-2xl border p-3 text-left transition-all duration-300 ${
                   selected
-                    ? "border-[#0EA5E9] bg-[#0EA5E9]/10 ring-2 ring-[#0EA5E9]/40"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-input)] hover:border-[#0EA5E9]/50 hover:bg-[var(--bg-subtle-hover)]"
+                    ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] ring-2 ring-[var(--accent-glow)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-input)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]"
                 }`}
               >
-                {/* Mini Visual App Preview */}
                 {opt.id === "dark" && (
-                  <div className="mb-3 h-20 w-full overflow-hidden rounded-lg border border-white/10 bg-[#0f1215] p-2">
+                  <div className="mb-3 h-20 w-full overflow-hidden rounded-xl border border-white/10 bg-[#0f1215] p-2">
                     <div className="flex h-full gap-1.5">
                       <div className="w-1/4 rounded bg-[#161a1f] p-1">
                         <div className="mb-1 h-1.5 w-3/4 rounded-full bg-[#0EA5E9]" />
@@ -196,7 +231,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 )}
 
                 {opt.id === "light" && (
-                  <div className="mb-3 h-20 w-full overflow-hidden rounded-lg border border-[#cbd5e1] bg-[#f4f6f9] p-2">
+                  <div className="mb-3 h-20 w-full overflow-hidden rounded-xl border border-[#cbd5e1] bg-[#f4f6f9] p-2">
                     <div className="flex h-full gap-1.5">
                       <div className="w-1/4 rounded border border-[#e2e8f0] bg-white p-1">
                         <div className="mb-1 h-1.5 w-3/4 rounded-full bg-[#0EA5E9]" />
@@ -219,7 +254,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
                 {opt.id === "glass" && (
                   <div
-                    className="relative mb-3 h-20 w-full overflow-hidden rounded-lg border border-white/25 p-2"
+                    className="relative mb-3 h-20 w-full overflow-hidden rounded-xl border border-white/25 p-2"
                     style={{
                       background:
                         "radial-gradient(circle at 20% 25%, #0EA5E9 0%, #4338ca 48%, #0f172a 100%)",
@@ -230,7 +265,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         <div className="mb-1 h-1.5 w-3/4 rounded-full bg-sky-300" />
                         <div className="h-1 w-full rounded-full bg-white/30" />
                       </div>
-                      <div className="flex flex-1 flex-col justify-between rounded border border-white/20 bg-white/12 p-1.5 backdrop-blur-sm">
+                      <div className="flex flex-1 flex-col justify-between rounded border border-white/20 bg-white/10 p-1.5 backdrop-blur-sm">
                         <div className="flex items-center justify-between">
                           <div className="h-1.5 w-10 rounded-full bg-white/85" />
                           <div className="h-2.5 w-2.5 rounded-full bg-[#1DB954]" />
@@ -245,13 +280,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </div>
                 )}
 
-                {/* Label & Active Badge */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <Icon
                       className={`h-3.5 w-3.5 shrink-0 ${
                         selected
-                          ? "text-[#0EA5E9]"
+                          ? "text-[var(--accent-primary)]"
                           : "text-[var(--text-secondary)]"
                       }`}
                     />
@@ -260,7 +294,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     </span>
                   </div>
                   {selected && (
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0EA5E9] text-white shadow">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--bg-app)] shadow">
                       <Check className="h-3 w-3 stroke-[3]" />
                     </span>
                   )}
@@ -272,29 +306,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             );
           })}
         </div>
-      </section>
+      </SettingsSection>
 
-      {/* Audio Engine & Dolby Atmos Spatial DSP */}
-      <section className="sky-card space-y-4 rounded-2xl p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#1DB954] text-white">
-              <Music2 className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-[var(--text-primary)]">
-                Audio Playback &amp; Dolby Atmos Spatial DSP
-              </h3>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Real-time Web Audio HRTF stereo widening, studio convolver,
-                multi-band EQ, and soft dynamics leveling for online streams,
-                downloads, and local files.
-              </p>
-            </div>
-          </div>
-          <AtmosToggleButton />
-        </div>
-
+      {/* Audio engine */}
+      <SettingsSection
+        icon={<Music2 className="h-5 w-5" />}
+        title="Audio playback & Dolby Atmos"
+        description="Real-time Web Audio HRTF stereo widening, studio convolver, multi-band EQ and soft dynamics leveling."
+        action={<AtmosToggleButton />}
+      >
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {ATMOS_PRESETS.map((preset) => {
             const active = atmosPreset === preset.id;
@@ -305,8 +325,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={() => setAtmosPreset(preset.id)}
                 className={`flex items-start justify-between gap-2 rounded-xl border p-3 text-left transition ${
                   active
-                    ? "border-[#0EA5E9] bg-[#0EA5E9]/12 ring-1 ring-[#0EA5E9]/40"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-input)] hover:border-[#0EA5E9]/45 hover:bg-[var(--bg-subtle-hover)]"
+                    ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] ring-1 ring-[var(--accent-glow)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-input)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]"
                 }`}
               >
                 <div className="min-w-0">
@@ -318,7 +338,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </p>
                 </div>
                 {active && (
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0EA5E9] text-white">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--bg-app)]">
                     <Check className="h-2.5 w-2.5 stroke-[3]" />
                   </span>
                 )}
@@ -326,43 +346,35 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             );
           })}
         </div>
-      </section>
+      </SettingsSection>
 
-      {/* Android TV & D-Pad Remote Navigation */}
-      <section className="sky-card space-y-3 rounded-2xl p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#6366F1] text-white">
-              <Tv className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-[var(--text-primary)]">
-                TV Remote &amp; D-Pad Mode
-              </h3>
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                {isNativeAndroidTv()
-                  ? "Android TV hardware detected — D-Pad focus rings, Back navigation & Media Keys active."
-                  : "Enable 10-foot D-Pad focus rings and arrow-key navigation for TVs & remotes."}
-              </p>
-            </div>
-          </div>
+      {/* TV mode */}
+      <SettingsSection
+        icon={<Tv className="h-5 w-5" />}
+        title="TV remote & D-Pad mode"
+        description={
+          isNativeAndroidTv()
+            ? "Android TV hardware detected — D-Pad focus rings, Back navigation and media keys are active."
+            : "Enable 10-foot D-Pad focus rings and arrow-key navigation for TVs and remotes."
+        }
+        action={
           <span
             className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
               tvMode
-                ? "bg-[#1DB954]/20 text-[#1DB954]"
+                ? "bg-[var(--accent-green)]/15 text-[var(--accent-green)]"
                 : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
             }`}
           >
-            {tvMode ? "TV Mode Active" : "Standard Mode"}
+            {tvMode ? "TV mode active" : "Standard mode"}
           </span>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
+        }
+      >
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {(
             [
-              { id: "auto", label: "Auto Detect" },
-              { id: "on", label: "Force TV Mode" },
-              { id: "off", label: "Touch / Mouse" },
+              { id: "auto", label: "Auto detect" },
+              { id: "on", label: "Force TV mode" },
+              { id: "off", label: "Touch / mouse" },
             ] as const
           ).map((opt) => {
             const active = tvPref === opt.id;
@@ -376,8 +388,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 }}
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   active
-                    ? "border-[#0EA5E9] bg-[#0EA5E9]/15 text-[#38bdf8]"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+                    ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {opt.label}
@@ -386,48 +398,36 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           })}
         </div>
 
-        <p className="text-[11px] text-[var(--text-muted)]">
+        <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
           Remote controls: D-Pad moves focus • OK selects or scrubs sliders •
-          Media Play/Next/Prev work globally • Back closes overlays.
+          Media play/next/prev work globally • Back closes overlays.
         </p>
-      </section>
+      </SettingsSection>
 
-      {/* Cross-Device Cloud Sync, TV Pair Code & Wi-Fi Connect */}
-      <section className="sky-card space-y-4 rounded-2xl p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#1DB954] text-white">
-              <MonitorSmartphone className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-[var(--text-primary)]">
-                Cloud Sync, TV Pairing &amp; Wi-Fi Cast
-              </h3>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Sync Liked Songs, Playlists, Recently Played, Theme &amp; Dolby
-                Atmos across Windows, Android APK &amp; TV — plus cast songs over Wi-Fi.
-              </p>
-            </div>
-          </div>
-
+      {/* Cloud sync */}
+      <SettingsSection
+        icon={<MonitorSmartphone className="h-5 w-5" />}
+        title="Cloud sync, TV pairing & Wi-Fi cast"
+        description="Sync liked songs, playlists, recently played, theme and Dolby Atmos across Windows, Android and TV — plus cast songs over Wi-Fi."
+        action={
           <span
             className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
               isCloudConnected
-                ? "bg-[#1DB954]/20 text-[#1DB954]"
+                ? "bg-[var(--accent-green)]/15 text-[var(--accent-green)]"
                 : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
             }`}
           >
-            {isCloudConnected ? "Cloud Synced" : "Local Only"}
+            {isCloudConnected ? "Cloud synced" : "Local only"}
           </span>
-        </div>
-
+        }
+      >
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-3">
             <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
-              <Cloud className="h-4 w-4 text-[#1DB954]" />
+              <Cloud className="h-4 w-4 text-[var(--accent-green)]" />
               {isCloudConnected
-                ? cloudLinkedEmail || "Synced Room"
-                : "Not Signed In"}
+                ? cloudLinkedEmail || "Synced room"
+                : "Not signed in"}
             </div>
             <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
               Device: {deviceName} • Status: {cloudStatus}
@@ -435,7 +435,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-3">
             <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
-              <Wifi className="h-4 w-4 text-[#38bdf8]" />
+              <Wifi className="h-4 w-4 text-[var(--accent-primary)]" />
               Wi-Fi Direct ({lanPeers.length} online)
             </div>
             <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
@@ -446,144 +446,107 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => openConnectModal("cloud")}
-            className="inline-flex items-center gap-2 rounded-full bg-[#0EA5E9] px-4 py-2 text-xs font-bold text-white hover:bg-[#0284C7]"
+            className="sky-btn-primary px-4 py-2 text-xs"
           >
             <Cloud className="h-3.5 w-3.5" />
-            {isCloudConnected ? "Pair TV / Account" : "Sign In or Pair TV"}
+            {isCloudConnected ? "Pair TV / Account" : "Sign in or pair TV"}
           </button>
           <button
             type="button"
             onClick={() => openConnectModal("devices")}
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)]"
+            className="sky-pill !px-4 !py-2 !text-xs"
           >
             <Wifi className="h-3.5 w-3.5" />
-            Wi-Fi Sync &amp; Cast to TV
+            Wi-Fi sync &amp; cast
           </button>
           {isCloudConnected && (
             <>
               <button
                 type="button"
                 onClick={() => syncCloudNow().catch(() => {})}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1DB954] px-3.5 py-2 text-xs font-bold text-black hover:bg-[#1ed760]"
+                className="sky-pill !px-4 !py-2 !text-xs"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                Sync Now
+                Sync now
               </button>
               <button
                 type="button"
                 onClick={() => signOutCloud().catch(() => {})}
-                className="rounded-full border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:text-red-400"
+                className="sky-pill !px-4 !py-2 !text-xs hover:!text-red-400"
               >
                 Unlink
               </button>
             </>
           )}
         </div>
-      </section>
+      </SettingsSection>
 
-      {/* Local Music Storage */}
-      <section className="sky-card rounded-2xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-base font-bold text-[var(--text-primary)]">
-              Local Music Files
-            </h3>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Play offline .mp3, .flac, .wav, .ogg, and .m4a files stored on
-              your device ({localTracks.length} loaded).
-            </p>
-          </div>
+      {/* Local music */}
+      <SettingsSection
+        icon={<FolderOpen className="h-5 w-5" />}
+        title="Local music files"
+        description={`Play offline .mp3, .flac, .wav, .ogg and .m4a files stored on your device (${localTracks.length} loaded).`}
+        action={
           <button
             onClick={importLocalTracks}
-            className="inline-flex items-center gap-2 rounded-full bg-[#0EA5E9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0284C7]"
+            className="sky-btn-primary px-4 py-2 text-xs"
           >
-            <FolderOpen className="h-4 w-4" />
-            Import Audio Files
+            <FolderOpen className="h-3.5 w-3.5" />
+            Import audio
           </button>
-        </div>
-      </section>
-
-      {/* Cache & Library Stats */}
-      <section className="sky-card rounded-2xl p-5">
-        <h3 className="mb-3 text-base font-bold text-[var(--text-primary)]">
-          Storage &amp; Cache
-        </h3>
-        <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-3 text-center">
-            <p className="text-lg font-bold text-[var(--text-primary)]">
-              {likedTracks.length}
-            </p>
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              Liked Songs
-            </p>
-          </div>
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-3 text-center">
-            <p className="text-lg font-bold text-[var(--text-primary)]">
-              {downloadedTracks.length}
-            </p>
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              Downloaded
-            </p>
-          </div>
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-3 text-center">
-            <p className="text-lg font-bold text-[var(--text-primary)]">
-              {playlists.length}
-            </p>
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              Playlists
-            </p>
-          </div>
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-3 text-center">
-            <p className="text-lg font-bold text-[var(--text-primary)]">
-              {localTracks.length}
-            </p>
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              Local Files
-            </p>
-          </div>
+        }
+      >
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {[
+            { label: "Liked songs", value: likedTracks.length },
+            { label: "Downloaded", value: downloadedTracks.length },
+            { label: "Playlists", value: playlists.length },
+            { label: "Local files", value: localTracks.length },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-3 text-center"
+            >
+              <p className="text-lg font-bold text-[var(--text-primary)]">
+                {stat.value}
+              </p>
+              <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-secondary)]">
+                {stat.label}
+              </p>
+            </div>
+          ))}
         </div>
 
         <button
           onClick={handleClearCache}
-          className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle-hover)]"
+          className="sky-pill mt-3 !px-4 !py-2 !text-xs"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Clear Stream Cache &amp; Queue
+          Clear stream cache &amp; queue
         </button>
 
         {notice && (
-          <p className="mt-3 flex items-center gap-1.5 rounded-lg border border-[#1DB954]/25 bg-[#1DB954]/15 px-3 py-2 text-xs font-medium text-[var(--accent-green)]">
+          <p className="mt-3 flex items-center gap-1.5 rounded-xl border border-[var(--accent-green)]/25 bg-[var(--accent-green)]/10 px-3 py-2 text-xs font-medium text-[var(--accent-green)]">
             <Trash2 className="h-3.5 w-3.5" />
             {notice}
           </p>
         )}
-      </section>
+      </SettingsSection>
 
-      {/* Software Updates & About */}
-      <section className="sky-card space-y-3 rounded-2xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#0EA5E9] to-[#1DB954]">
-              <Disc3 className="h-5 w-5 text-white" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-[var(--text-primary)]">
-                Skymusic {formatShortVersion(appVersion)} ({appVersion})
-              </p>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Cross-platform music player for Windows &amp; Android (com.skymusic.app)
-              </p>
-            </div>
-          </div>
-
+      {/* Updates */}
+      <SettingsSection
+        icon={<Disc3 className="h-5 w-5" />}
+        title={`Skymusic ${formatShortVersion(appVersion)}`}
+        description="Cross-platform music player for Windows and Android (com.skymusic.app)."
+        action={
           <button
             onClick={handleCheckUpdates}
             disabled={checkingUpdate}
-            className="inline-flex items-center gap-2 rounded-full bg-[#1DB954] px-4 py-2 text-xs font-bold text-black transition hover:bg-[#1ed760] disabled:opacity-60"
+            className="sky-btn-primary px-4 py-2 text-xs disabled:opacity-60"
           >
             {checkingUpdate ? (
               <>
@@ -593,19 +556,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             ) : (
               <>
                 <RefreshCw className="h-3.5 w-3.5" />
-                Check for Updates
+                Check for updates
               </>
             )}
           </button>
-        </div>
-
+        }
+      >
         {updateMsg && (
-          <p className="flex items-center gap-1.5 rounded-lg border border-[#1DB954]/25 bg-[#1DB954]/15 px-3 py-2 text-xs font-medium text-[var(--accent-green)]">
+          <p className="flex items-center gap-1.5 rounded-xl border border-[var(--accent-green)]/25 bg-[var(--accent-green)]/10 px-3 py-2 text-xs font-medium text-[var(--accent-green)]">
             <CheckCircle2 className="h-3.5 w-3.5" />
             {updateMsg}
           </p>
         )}
-      </section>
+      </SettingsSection>
     </div>
   );
 };

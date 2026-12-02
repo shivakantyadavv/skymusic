@@ -66,316 +66,336 @@ export const PlayerBar: React.FC = () => {
   const volPct = (isMuted ? 0 : volume) * 100;
   const liked = currentTrack ? isLiked(currentTrack.id) : false;
 
-  return (
-    <footer
-      className="sky-surface shrink-0 border-t px-3 py-2.5 md:px-5"
-      style={{ borderColor: "var(--border-subtle)" }}
-    >
-      {audioError && (
-        <div className="mb-1.5 rounded bg-red-500/15 px-3 py-1 text-center text-xs text-red-400">
-          {audioError}
-        </div>
-      )}
+  const playIcon = (size: "sm" | "md") => {
+    if (isLoadingAudio) {
+      return (
+        <Loader2
+          className={`${size === "sm" ? "h-4 w-4" : "h-[18px] w-[18px]"} animate-spin`}
+        />
+      );
+    }
+    if (isPlaying) {
+      return (
+        <Pause
+          className={`${size === "sm" ? "h-4 w-4" : "h-[18px] w-[18px]"} fill-current`}
+        />
+      );
+    }
+    return (
+      <Play
+        className={`${size === "sm" ? "ml-0.5 h-4 w-4" : "ml-0.5 h-[18px] w-[18px]"} fill-current`}
+      />
+    );
+  };
 
-      <div className="flex items-center justify-between gap-3">
-        {/* Left: Track Info (Click to open Now Playing) */}
-        <div className="flex min-w-0 flex-1 items-center gap-2 md:w-1/4 md:flex-none">
-          {currentTrack ? (
-            <>
-              <div
-                onClick={() => setNowPlayingOpen(true)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setNowPlayingOpen(true);
-                  }
-                }}
-                className="group -m-1.5 flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg p-1.5 transition-colors hover:bg-[var(--bg-card-hover)]"
-                title="Open Now Playing & Lyrics"
-              >
-                <div className="relative shrink-0">
-                  <img
-                    src={currentTrack.albumArt}
-                    alt={currentTrack.album}
-                    className="h-11 w-11 rounded-md object-cover shadow-md md:h-14 md:w-14"
-                  />
-                  <div className="group-focus-reveal absolute inset-0 flex items-center justify-center rounded-md bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
-                    <ChevronUp className="h-5 w-5 text-white" />
+  return (
+    <footer className="shrink-0 px-2 pb-2 pt-1 md:px-3 md:pb-3">
+      <div className="sky-panel rounded-2xl px-3 py-2.5 md:px-4">
+        {audioError && (
+          <div className="mb-2 rounded-xl border border-red-500/25 bg-red-500/10 px-3 py-1.5 text-center text-[11px] font-medium text-red-400">
+            {audioError}
+          </div>
+        )}
+
+        <div className="flex items-center gap-2 md:gap-4">
+          {/* Track information */}
+          <div className="flex min-w-0 flex-1 items-center gap-2 md:w-[23%] md:flex-none">
+            {currentTrack ? (
+              <>
+                <div
+                  onClick={() => setNowPlayingOpen(true)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setNowPlayingOpen(true);
+                    }
+                  }}
+                  className="group flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-xl p-1 transition-colors hover:bg-[var(--bg-subtle)]"
+                  title="Open Now Playing & Lyrics"
+                >
+                  <div className="relative shrink-0">
+                    <img
+                      src={currentTrack.albumArt}
+                      alt={currentTrack.album}
+                      className="h-10 w-10 rounded-xl object-cover shadow-md md:h-12 md:w-12"
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/45 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                      <ChevronUp className="h-4 w-4 text-white" />
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <p
+                        className="truncate text-[13px] font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]"
+                        title={currentTrack.title}
+                      >
+                        {currentTrack.title}
+                      </p>
+                      {currentTrackQuality && (
+                        <span className="hidden sm:inline-flex">
+                          <QualityBadge quality={currentTrackQuality} compact />
+                        </span>
+                      )}
+                    </div>
+                    <p
+                      className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]"
+                      title={currentTrack.artist}
+                    >
+                      {currentTrack.artist}
+                    </p>
                   </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <p
-                      className="truncate text-sm font-semibold transition-colors group-hover:text-[#0EA5E9]"
-                      style={{ color: "var(--text-primary)" }}
-                    >
-                      {currentTrack.title}
-                    </p>
-                    {currentTrackQuality && (
-                      <QualityBadge quality={currentTrackQuality} compact />
-                    )}
-                  </div>
-                  <p
-                    className="truncate text-xs"
-                    style={{ color: "var(--text-secondary)" }}
-                  >
-                    {currentTrack.artist}
+                <button
+                  onClick={() => toggleLike(currentTrack)}
+                  className="sky-icon-btn hidden !h-8 !w-8 shrink-0 xl:inline-flex"
+                  style={{
+                    color: liked
+                      ? "var(--accent-green)"
+                      : "var(--text-secondary)",
+                  }}
+                  aria-label={liked ? "Remove from Liked" : "Save to Liked"}
+                  title={liked ? "Remove from Liked" : "Save to Liked"}
+                >
+                  <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
+                </button>
+              </>
+            ) : (
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--text-muted)] md:h-12 md:w-12">
+                  <ListMusic className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-semibold text-[var(--text-primary)]">
+                    Nothing playing
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
+                    Pick a track to start
                   </p>
                 </div>
               </div>
+            )}
+          </div>
+
+          {/* Desktop transport + seek */}
+          <div className="hidden min-w-0 flex-1 flex-col items-center gap-1.5 md:flex">
+            <div className="flex items-center gap-1.5 lg:gap-2.5">
               <button
-                onClick={() => toggleLike(currentTrack)}
-                className="hidden rounded-full p-1.5 transition-colors hover:opacity-100 sm:inline-flex"
+                onClick={toggleShuffle}
+                className="sky-icon-btn hidden !h-8 !w-8 lg:inline-flex"
                 style={{
-                  color: liked ? "var(--accent-green)" : "var(--text-secondary)",
+                  color: shuffle
+                    ? "var(--accent-primary)"
+                    : "var(--text-secondary)",
                 }}
-                aria-label="Like track"
+                title="Shuffle"
+                aria-label="Shuffle"
               >
-                <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
+                <Shuffle className="h-3.5 w-3.5" />
               </button>
-            </>
-          ) : (
-            <div className="flex items-center gap-3">
-              <div
-                className="flex h-11 w-11 items-center justify-center rounded-md md:h-14 md:w-14"
-                style={{
-                  backgroundColor: "var(--bg-subtle)",
-                  color: "var(--text-muted)",
-                }}
+
+              <button
+                onClick={playPrev}
+                disabled={!currentTrack}
+                className="sky-icon-btn !h-9 !w-9 disabled:opacity-40"
+                title="Previous"
+                aria-label="Previous track"
               >
-                <ListMusic className="h-5 w-5" />
-              </div>
-              <div>
-                <p
-                  className="text-sm font-medium"
-                  style={{ color: "var(--text-primary)" }}
-                >
-                  Nothing playing
-                </p>
-                <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  Pick a track to start
-                </p>
-              </div>
+                <SkipBack className="h-4 w-4 fill-current" />
+              </button>
+
+              <button
+                onClick={togglePlay}
+                disabled={!currentTrack || isLoadingAudio}
+                className="sky-play-fab h-10 w-10 disabled:opacity-40"
+                title={isPlaying ? "Pause" : "Play"}
+                aria-label={isPlaying ? "Pause" : "Play"}
+              >
+                {playIcon("md")}
+              </button>
+
+              <button
+                onClick={playNext}
+                disabled={!currentTrack}
+                className="sky-icon-btn !h-9 !w-9 disabled:opacity-40"
+                title="Next"
+                aria-label="Next track"
+              >
+                <SkipForward className="h-4 w-4 fill-current" />
+              </button>
+
+              <button
+                onClick={cycleRepeat}
+                className="sky-icon-btn hidden !h-8 !w-8 lg:inline-flex"
+                style={{
+                  color:
+                    repeat !== "off"
+                      ? "var(--accent-green)"
+                      : "var(--text-secondary)",
+                }}
+                title={`Repeat: ${repeat}`}
+                aria-label={`Repeat: ${repeat}`}
+              >
+                {repeat === "one" ? (
+                  <Repeat1 className="h-3.5 w-3.5" />
+                ) : (
+                  <Repeat className="h-3.5 w-3.5" />
+                )}
+              </button>
             </div>
-          )}
-        </div>
 
-        {/* Center: Controls & Seek Bar */}
-        <div className="flex flex-col items-center gap-1.5 md:w-2/4 md:max-w-xl">
-          <div className="flex items-center gap-3 md:gap-5">
-            <button
-              onClick={toggleShuffle}
-              className="hidden rounded-full p-1.5 transition-colors sm:inline-flex"
-              style={{
-                color: shuffle ? "var(--accent-primary)" : "var(--text-secondary)",
-              }}
-              title="Shuffle"
-            >
-              <Shuffle className="h-4 w-4" />
-            </button>
+            <div className="flex w-full items-center gap-2">
+              <span className="w-9 text-right text-[10px] tabular-nums text-[var(--text-secondary)]">
+                {formatTime(currentTime)}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={duration || 1}
+                step={0.5}
+                data-tv-step={10}
+                value={currentTime}
+                onChange={(e) => seekTo(Number(e.target.value))}
+                disabled={!currentTrack}
+                aria-label="Playback position"
+                className="sky-range min-w-0 flex-1"
+                style={{
+                  background: `linear-gradient(to right, var(--accent-primary) ${progressPct}%, var(--range-track-bg) ${progressPct}%)`,
+                  height: "4px",
+                  borderRadius: "9999px",
+                }}
+              />
+              <span className="w-9 text-[10px] tabular-nums text-[var(--text-secondary)]">
+                {formatTime(duration)}
+              </span>
+            </div>
+          </div>
 
+          {/* Mobile transport */}
+          <div className="flex shrink-0 items-center gap-0.5 md:hidden">
             <button
               onClick={playPrev}
               disabled={!currentTrack}
-              className="rounded-full p-1.5 transition-colors disabled:opacity-40"
-              style={{ color: "var(--text-primary)" }}
-              title="Previous"
+              className="sky-icon-btn !h-8 !w-8 disabled:opacity-40"
+              aria-label="Previous track"
             >
-              <SkipBack className="h-5 w-5 fill-current" />
+              <SkipBack className="h-3.5 w-3.5 fill-current" />
             </button>
-
             <button
               onClick={togglePlay}
               disabled={!currentTrack || isLoadingAudio}
-              className="flex h-9 w-9 items-center justify-center rounded-full shadow-md transition-transform hover:scale-105 disabled:opacity-40 md:h-10 md:w-10"
-              style={{
-                backgroundColor: "var(--play-btn-bg)",
-                color: "var(--play-btn-fg)",
-              }}
-              title={isPlaying ? "Pause" : "Play"}
+              className="sky-play-fab h-9 w-9 disabled:opacity-40"
+              aria-label={isPlaying ? "Pause" : "Play"}
             >
-              {isLoadingAudio ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : isPlaying ? (
-                <Pause className="h-5 w-5 fill-current" />
-              ) : (
-                <Play className="ml-0.5 h-5 w-5 fill-current" />
-              )}
+              {playIcon("sm")}
             </button>
-
             <button
               onClick={playNext}
               disabled={!currentTrack}
-              className="rounded-full p-1.5 transition-colors disabled:opacity-40"
-              style={{ color: "var(--text-primary)" }}
-              title="Next"
+              className="sky-icon-btn !h-8 !w-8 disabled:opacity-40"
+              aria-label="Next track"
             >
-              <SkipForward className="h-5 w-5 fill-current" />
+              <SkipForward className="h-3.5 w-3.5 fill-current" />
             </button>
+          </div>
 
+          {/* Utilities */}
+          <div className="hidden shrink-0 items-center justify-end gap-1.5 md:flex md:w-[23%] xl:w-[26%]">
+            <span className="hidden lg:inline-flex">
+              <AtmosToggleButton compact />
+            </span>
             <button
-              onClick={cycleRepeat}
-              className="hidden rounded-full p-1.5 transition-colors sm:inline-flex"
+              type="button"
+              onClick={() => openConnectModal("devices")}
+              className="sky-icon-btn !h-9 !w-9"
               style={{
                 color:
-                  repeat !== "off"
+                  activeCastTarget || isCloudConnected || onlineDevicesCount > 0
                     ? "var(--accent-green)"
                     : "var(--text-secondary)",
               }}
-              title={`Repeat: ${repeat}`}
+              title={
+                activeCastTarget
+                  ? `Connected to ${activeCastTarget.deviceName}`
+                  : "Connect to TV / Sync Devices"
+              }
+              aria-label="Connect to TV or sync devices"
             >
-              {repeat === "one" ? (
-                <Repeat1 className="h-4 w-4" />
-              ) : (
-                <Repeat className="h-4 w-4" />
-              )}
+              <MonitorSmartphone className="h-4 w-4" />
             </button>
-          </div>
-
-          {/* Desktop Seek Bar */}
-          <div className="hidden w-full items-center gap-2 md:flex">
-            <span
-              className="w-10 text-right text-[11px] tabular-nums"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              {formatTime(currentTime)}
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={duration || 1}
-              step={0.5}
-              data-tv-step={10}
-              value={currentTime}
-              onChange={(e) => seekTo(Number(e.target.value))}
-              disabled={!currentTrack}
-              aria-label="Playback position"
-              className="sky-range flex-1"
-              style={{
-                background: `linear-gradient(to right, var(--accent-primary) ${progressPct}%, var(--range-track-bg) ${progressPct}%)`,
-                height: "4px",
-                borderRadius: "9999px",
-              }}
-            />
-            <span
-              className="w-10 text-[11px] tabular-nums"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              {formatTime(duration)}
-            </span>
-          </div>
-        </div>
-
-        {/* Right: Dolby Atmos, Connect/Cast, Queue & Volume */}
-        <div className="flex items-center justify-end gap-2 md:w-1/4">
-          <div className="hidden sm:inline-flex">
-            <AtmosToggleButton compact />
-          </div>
-          <button
-            type="button"
-            onClick={() => openConnectModal("devices")}
-            className="relative rounded-full p-2 transition-colors"
-            style={{
-              color:
-                activeCastTarget || isCloudConnected || onlineDevicesCount > 0
-                  ? "var(--accent-green)"
-                  : "var(--text-secondary)",
-            }}
-            title={
-              activeCastTarget
-                ? `Connected to ${activeCastTarget.deviceName}`
-                : "Connect to TV / Sync Devices"
-            }
-          >
-            <MonitorSmartphone className="h-4 w-4" />
-            {onlineDevicesCount > 0 && (
-              <span className="absolute right-0.5 top-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#1DB954] px-1 text-[9px] font-bold text-black">
-                {onlineDevicesCount}
-              </span>
-            )}
-          </button>
-          <button
-            onClick={() => setQueueOpen(!isQueueOpen)}
-            className="relative rounded-full p-2 transition-colors"
-            style={{
-              color: isQueueOpen
-                ? "var(--accent-primary)"
-                : "var(--text-secondary)",
-            }}
-            title="Queue"
-          >
-            <ListMusic className="h-4 w-4" />
-            {queue.length > 0 && (
-              <span className="absolute right-0.5 top-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#0EA5E9] px-1 text-[9px] font-bold text-white">
-                {queue.length}
-              </span>
-            )}
-          </button>
-
-          <div className="hidden items-center gap-2 md:flex">
             <button
-              onClick={toggleMute}
-              className="rounded-full p-1.5 transition-colors"
-              style={{ color: "var(--text-secondary)" }}
-              title={isMuted ? "Unmute" : "Mute"}
-            >
-              {isMuted || volume === 0 ? (
-                <VolumeX className="h-4 w-4" />
-              ) : (
-                <Volume2 className="h-4 w-4" />
-              )}
-            </button>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.02}
-              data-tv-step={0.05}
-              value={isMuted ? 0 : volume}
-              onChange={(e) => setVolume(Number(e.target.value))}
-              aria-label="Volume"
-              className="sky-range w-24"
+              onClick={() => setQueueOpen(!isQueueOpen)}
+              className="sky-icon-btn !h-9 !w-9"
               style={{
-                background: `linear-gradient(to right, var(--accent-green) ${volPct}%, var(--range-track-bg) ${volPct}%)`,
-                height: "4px",
-                borderRadius: "9999px",
+                color: isQueueOpen
+                  ? "var(--accent-primary)"
+                  : "var(--text-secondary)",
               }}
-            />
+              title={`Queue${queue.length > 0 ? ` • ${queue.length} tracks` : ""}`}
+              aria-label="Open queue"
+            >
+              <ListMusic className="h-4 w-4" />
+            </button>
+
+            <div className="hidden items-center gap-1.5 xl:flex">
+              <button
+                onClick={toggleMute}
+                className="sky-icon-btn !h-8 !w-8"
+                title={isMuted ? "Unmute" : "Mute"}
+                aria-label={isMuted ? "Unmute" : "Mute"}
+              >
+                {isMuted || volume === 0 ? (
+                  <VolumeX className="h-3.5 w-3.5" />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5" />
+                )}
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.02}
+                data-tv-step={0.05}
+                value={isMuted ? 0 : volume}
+                onChange={(e) => setVolume(Number(e.target.value))}
+                aria-label="Volume"
+                className="sky-range w-20"
+                style={{
+                  background: `linear-gradient(to right, var(--accent-green) ${volPct}%, var(--range-track-bg) ${volPct}%)`,
+                  height: "4px",
+                  borderRadius: "9999px",
+                }}
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Mobile Thin Seek Bar */}
-      <div className="mt-2 flex items-center gap-2 md:hidden">
-        <span
-          className="text-[10px] tabular-nums"
-          style={{ color: "var(--text-secondary)" }}
-        >
-          {formatTime(currentTime)}
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={duration || 1}
-          step={0.5}
-          value={currentTime}
-          onChange={(e) => seekTo(Number(e.target.value))}
-          disabled={!currentTrack}
-          className="sky-range flex-1"
-          style={{
-            background: `linear-gradient(to right, var(--accent-primary) ${progressPct}%, var(--range-track-bg) ${progressPct}%)`,
-            height: "3px",
-            borderRadius: "9999px",
-          }}
-        />
-        <span
-          className="text-[10px] tabular-nums"
-          style={{ color: "var(--text-secondary)" }}
-        >
-          {formatTime(duration)}
-        </span>
+        {/* Mobile seek */}
+        <div className="mt-2 flex items-center gap-2 md:hidden">
+          <span className="w-8 text-right text-[10px] tabular-nums text-[var(--text-secondary)]">
+            {formatTime(currentTime)}
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={duration || 1}
+            step={0.5}
+            value={currentTime}
+            onChange={(e) => seekTo(Number(e.target.value))}
+            disabled={!currentTrack}
+            aria-label="Playback position"
+            className="sky-range min-w-0 flex-1"
+            style={{
+              background: `linear-gradient(to right, var(--accent-primary) ${progressPct}%, var(--range-track-bg) ${progressPct}%)`,
+              height: "3px",
+              borderRadius: "9999px",
+            }}
+          />
+          <span className="w-8 text-[10px] tabular-nums text-[var(--text-secondary)]">
+            {formatTime(duration)}
+          </span>
+        </div>
       </div>
     </footer>
   );

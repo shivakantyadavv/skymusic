@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.net.wifi.WifiManager
@@ -18,16 +19,20 @@ import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.view.KeyEvent
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
@@ -64,7 +69,13 @@ class MainActivity : TauriActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     if (!isTvDevice()) {
-      enableEdgeToEdge()
+      // The app paints its own premium background; keep the system bars dark with light icons
+      // and inset the WebView so no header or nav control can sit underneath them.
+      enableEdgeToEdge(
+        statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+      )
+      window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#050814")))
     }
     super.onCreate(savedInstanceState)
 
@@ -147,7 +158,25 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     webViewRef = webView
-    webView.setBackgroundColor(Color.parseColor("#0f1215"))
+    webView.setBackgroundColor(Color.parseColor("#050814"))
+
+    // Edge-to-edge is enforced on modern Android targets, so inset the web content itself.
+    // This keeps the status bar and gesture/navigation bar clear of the app UI at all times.
+    // The WebView is set as the activity content view right after this callback, so post the
+    // inset handling to the parent container (a padded container reliably shrinks the CSS
+    // viewport; padding on WebView itself is not consistently honored by Chromium).
+    webView.post {
+      val container = (webView.parent as? ViewGroup) ?: webView
+      container.setBackgroundColor(Color.parseColor("#050814"))
+      ViewCompat.setOnApplyWindowInsetsListener(container) { view, windowInsets ->
+        val bars = windowInsets.getInsets(
+          WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+        view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+        windowInsets
+      }
+      ViewCompat.requestApplyInsets(container)
+    }
     webView.settings.mediaPlaybackRequiresUserGesture = false
     webView.isFocusable = true
     webView.isFocusableInTouchMode = true

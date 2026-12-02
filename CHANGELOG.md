@@ -2,6 +2,15 @@
 
 All notable changes to **Skymusic** are documented in this file.
 
+## [v2.8.1] - 2026-12-03
+
+### What's New
+- feat: premium UI redesign across Home, Search, Library, Settings, playlist, album, artist, Now Playing, Queue, and the player bar
+- feat: responsive layout with zero overlapping tabs, cards, or buttons on mobile, desktop, and TV
+- feat: smoother transitions, refined surfaces, and improved TV focus states
+- fix(android): edge-to-edge safe-area padding for system bars and display cutouts
+- fix(android): add adaptive launcher icon background color
+
 ## [v2.8] - 2026-11-28
 
 ### What's New

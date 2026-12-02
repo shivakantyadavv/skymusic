@@ -52,76 +52,70 @@ export const LibraryView: React.FC = () => {
     setSelectedPlaylistId(created.id);
   };
 
+  const tabs: { id: LibraryTab; label: string; count: number }[] = [
+    { id: "liked", label: "Liked", count: likedTracks.length },
+    { id: "downloaded", label: "Downloaded", count: downloadedTracks.length },
+    { id: "playlists", label: "Playlists", count: playlists.length },
+    { id: "local", label: "Local files", count: localTracks.length },
+  ];
+
   return (
-    <div className="space-y-6 pb-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold text-[var(--text-primary)]">
-          Your Library
-        </h2>
+    <div className="space-y-6 pb-6">
+      {/* Library header */}
+      <section className="sky-hero p-5 sm:p-6">
+        <div className="relative z-10 flex flex-col gap-4">
+          <div>
+            <p className="sky-eyebrow">Collection</p>
+            <h1 className="mt-2 text-[26px] font-extrabold leading-tight tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              Your Library
+            </h1>
+            <p className="mt-2 max-w-xl text-[13px] text-[var(--text-secondary)]">
+              Saved songs, offline downloads, playlists and local audio — all in
+              one calm place.
+            </p>
+          </div>
 
-        <div className="sky-card flex flex-wrap items-center gap-1.5 rounded-full p-1">
-          <button
-            onClick={() => {
-              setTab("liked");
-              setSelectedPlaylistId(null);
-            }}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-              tab === "liked"
-                ? "bg-[#0EA5E9] text-white shadow-sm"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Liked ({likedTracks.length})
-          </button>
-          <button
-            onClick={() => {
-              setTab("downloaded");
-              setSelectedPlaylistId(null);
-            }}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-              tab === "downloaded"
-                ? "bg-[#1DB954] text-black shadow-sm"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Downloaded ({downloadedTracks.length})
-          </button>
-          <button
-            onClick={() => setTab("playlists")}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-              tab === "playlists"
-                ? "bg-[#0EA5E9] text-white shadow-sm"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Playlists ({playlists.length})
-          </button>
-          <button
-            onClick={() => {
-              setTab("local");
-              setSelectedPlaylistId(null);
-            }}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-              tab === "local"
-                ? "bg-[#0EA5E9] text-white shadow-sm"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Local Files ({localTracks.length})
-          </button>
+          <div className="sky-no-scrollbar flex gap-2 overflow-x-auto pb-1">
+            {tabs.map((item) => {
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setTab(item.id);
+                    if (item.id !== "playlists") setSelectedPlaylistId(null);
+                  }}
+                  className={`sky-pill shrink-0 ${
+                    active ? "sky-pill-active" : ""
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                      active
+                        ? "bg-black/10 text-current"
+                        : "bg-[var(--bg-subtle-hover)] text-[var(--text-secondary)]"
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* Liked Songs */}
+      {/* Liked songs */}
       {tab === "liked" && (
-        <section>
-          <div className="mb-4 flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-gradient-to-r from-[#0EA5E9]/25 to-[#1DB954]/20 p-5">
-            <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#1DB954] shadow-lg">
-                <Heart className="h-7 w-7 fill-white text-white" />
+        <section className="space-y-4">
+          <div className="sky-panel flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#38bdf8] to-[#34d399] text-[#04121c] shadow-lg">
+                <Heart className="h-6 w-6 fill-current" />
               </div>
-              <div>
-                <h3 className="text-xl font-bold text-[var(--text-primary)]">
+              <div className="min-w-0">
+                <h3 className="truncate text-lg font-bold text-[var(--text-primary)]">
                   Liked Songs
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)]">
@@ -132,20 +126,21 @@ export const LibraryView: React.FC = () => {
             {likedTracks.length > 0 && (
               <button
                 onClick={() => playTrack(likedTracks[0], likedTracks)}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1DB954] text-black shadow-lg transition hover:scale-105"
+                className="sky-btn-primary px-4 py-2 text-xs"
                 title="Play Liked Songs"
               >
-                <Play className="ml-0.5 h-5 w-5 fill-current" />
+                <Play className="h-3.5 w-3.5 fill-current" />
+                Play all
               </button>
             )}
           </div>
 
           {likedTracks.length === 0 ? (
-            <div className="sky-card rounded-xl p-10 text-center text-sm text-[var(--text-secondary)]">
+            <div className="sky-panel p-10 text-center text-sm text-[var(--text-secondary)]">
               Tap the heart icon on any track to save it here.
             </div>
           ) : (
-            <div className="sky-card rounded-xl p-2">
+            <div className="sky-panel p-2">
               {likedTracks.map((track, idx) => (
                 <TrackRow
                   key={track.id}
@@ -164,18 +159,18 @@ export const LibraryView: React.FC = () => {
         <section className="space-y-5">
           <form
             onSubmit={handleCreatePlaylist}
-            className="flex items-center gap-2"
+            className="sky-panel flex flex-wrap items-center gap-2 p-3"
           >
             <input
               type="text"
               value={newPlName}
               onChange={(e) => setNewPlName(e.target.value)}
               placeholder="New playlist name..."
-              className="flex-1 max-w-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none transition focus:border-[#0EA5E9]"
+              className="min-w-0 flex-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-input)] px-4 py-2.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)]"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0EA5E9] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0284C7]"
+              className="sky-btn-primary px-4 py-2.5 text-xs"
             >
               <Plus className="h-4 w-4" />
               Create
@@ -184,15 +179,15 @@ export const LibraryView: React.FC = () => {
 
           {activePlaylist ? (
             <div className="space-y-4">
-              <div className="sky-card flex items-center justify-between rounded-xl p-4">
-                <div>
+              <div className="sky-panel flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
                   <button
                     onClick={() => setSelectedPlaylistId(null)}
-                    className="mb-1 text-xs font-medium text-[#0EA5E9] hover:underline"
+                    className="mb-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
                   >
-                    &larr; All Playlists
+                    &larr; All playlists
                   </button>
-                  <h3 className="text-xl font-bold text-[var(--text-primary)]">
+                  <h3 className="truncate text-xl font-bold text-[var(--text-primary)]">
                     {activePlaylist.name}
                   </h3>
                   <p className="text-xs text-[var(--text-secondary)]">
@@ -204,22 +199,24 @@ export const LibraryView: React.FC = () => {
                     onClick={() =>
                       playTrack(activePlaylist.tracks[0], activePlaylist.tracks)
                     }
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1DB954] text-black"
+                    className="sky-btn-primary px-4 py-2 text-xs"
                   >
-                    <Play className="ml-0.5 h-5 w-5 fill-current" />
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    Play all
                   </button>
                 )}
               </div>
 
               {activePlaylist.tracks.length === 0 ? (
-                <p className="sky-card rounded-xl p-8 text-center text-sm text-[var(--text-secondary)]">
-                  This playlist is empty. Click "+" on any track to add it!
+                <p className="sky-panel p-8 text-center text-sm text-[var(--text-secondary)]">
+                  This playlist is empty. Click &ldquo;+&rdquo; on any track to
+                  add it!
                 </p>
               ) : (
-                <div className="sky-card rounded-xl p-2">
+                <div className="sky-panel p-2">
                   {activePlaylist.tracks.map((track, idx) => (
-                    <div key={track.id} className="flex items-center gap-2">
-                      <div className="flex-1">
+                    <div key={track.id} className="flex items-center gap-1">
+                      <div className="min-w-0 flex-1">
                         <TrackRow
                           track={track}
                           index={idx}
@@ -230,10 +227,11 @@ export const LibraryView: React.FC = () => {
                         onClick={() =>
                           removeTrackFromPlaylist(activePlaylist.id, track.id)
                         }
-                        className="mr-2 rounded p-1.5 text-[var(--text-muted)] transition hover:text-red-500"
+                        className="sky-icon-btn !h-8 !w-8 shrink-0 hover:!text-red-400"
                         title="Remove from playlist"
+                        aria-label="Remove from playlist"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   ))}
@@ -241,11 +239,11 @@ export const LibraryView: React.FC = () => {
               )}
             </div>
           ) : playlists.length === 0 ? (
-            <div className="sky-card rounded-xl p-10 text-center text-sm text-[var(--text-secondary)]">
+            <div className="sky-panel p-10 text-center text-sm text-[var(--text-secondary)]">
               No playlists yet. Create one above!
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {playlists.map((pl) => (
                 <div
                   key={pl.id}
@@ -255,38 +253,40 @@ export const LibraryView: React.FC = () => {
                   onKeyDown={(e) =>
                     onTvCardKeyDown(e, () => setSelectedPlaylistId(pl.id))
                   }
-                  className="sky-card-interactive group flex cursor-pointer items-center justify-between rounded-xl p-4"
+                  className="sky-card-interactive group flex cursor-pointer items-center gap-3 rounded-2xl p-3"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
-                    {pl.coverImage ? (
-                      <img
-                        src={pl.coverImage}
-                        alt={pl.name}
-                        className="h-12 w-12 rounded-lg object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
-                        <ListMusic className="h-6 w-6" />
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-[var(--text-primary)]">
-                        {pl.name}
-                      </p>
-                      <p className="text-xs text-[var(--text-secondary)]">
-                        {pl.tracks.length} tracks
-                      </p>
+                  {pl.coverImage ? (
+                    <img
+                      src={pl.coverImage}
+                      alt={pl.name}
+                      className="h-12 w-12 shrink-0 rounded-xl object-cover shadow"
+                    />
+                  ) : (
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                      <ListMusic className="h-5 w-5" />
                     </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className="truncate text-[13px] font-semibold text-[var(--text-primary)]"
+                      title={pl.name}
+                    >
+                      {pl.name}
+                    </p>
+                    <p className="text-[11px] text-[var(--text-secondary)]">
+                      {pl.tracks.length} tracks
+                    </p>
                   </div>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       deletePlaylist(pl.id);
                     }}
-                    className="group-focus-reveal rounded p-1.5 text-[var(--text-muted)] opacity-0 transition hover:text-red-500 group-hover:opacity-100"
+                    className="sky-icon-btn !h-8 !w-8 shrink-0 hover:!text-red-400"
                     title="Delete playlist"
+                    aria-label={`Delete ${pl.name}`}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
@@ -295,17 +295,17 @@ export const LibraryView: React.FC = () => {
         </section>
       )}
 
-      {/* Downloaded Offline Library */}
+      {/* Downloaded */}
       {tab === "downloaded" && (
-        <section>
-          <div className="mb-4 flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-gradient-to-r from-[#1DB954]/25 to-[#0EA5E9]/20 p-5">
-            <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-[#1DB954] to-[#0EA5E9] shadow-lg">
-                <Download className="h-7 w-7 text-white" />
+        <section className="space-y-4">
+          <div className="sky-panel flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#34d399] to-[#38bdf8] text-[#04121c] shadow-lg">
+                <Download className="h-6 w-6" />
               </div>
-              <div>
-                <h3 className="text-xl font-bold text-[var(--text-primary)]">
-                  Downloaded Offline Songs
+              <div className="min-w-0">
+                <h3 className="truncate text-lg font-bold text-[var(--text-primary)]">
+                  Downloaded offline songs
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)]">
                   {downloadedTracks.length} high-quality tracks saved in
@@ -316,24 +316,24 @@ export const LibraryView: React.FC = () => {
             {downloadedTracks.length > 0 && (
               <button
                 onClick={() => playTrack(downloadedTracks[0], downloadedTracks)}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1DB954] text-black shadow-lg transition hover:scale-105"
-                title="Play Downloaded Songs"
+                className="sky-btn-primary px-4 py-2 text-xs"
               >
-                <Play className="ml-0.5 h-5 w-5 fill-current" />
+                <Play className="h-3.5 w-3.5 fill-current" />
+                Play all
               </button>
             )}
           </div>
 
           {downloadedTracks.length === 0 ? (
-            <div className="sky-card rounded-xl p-10 text-center text-sm text-[var(--text-secondary)]">
-              No downloaded songs yet. Tap the Download icon on any track to
-              save HQ offline audio.
+            <div className="sky-panel p-10 text-center text-sm text-[var(--text-secondary)]">
+              No downloaded songs yet. Tap the download icon on any track to save
+              HQ offline audio.
             </div>
           ) : (
-            <div className="sky-card rounded-xl p-2">
+            <div className="sky-panel p-2">
               {downloadedTracks.map((track, idx) => (
-                <div key={track.id} className="flex items-center gap-2">
-                  <div className="flex-1 min-w-0">
+                <div key={track.id} className="flex items-center gap-1">
+                  <div className="min-w-0 flex-1">
                     <TrackRow
                       track={track}
                       index={idx}
@@ -342,10 +342,11 @@ export const LibraryView: React.FC = () => {
                   </div>
                   <button
                     onClick={() => removeDownloadedTrack(track.id)}
-                    className="mr-2 rounded p-1.5 text-[var(--text-muted)] transition hover:text-red-500"
+                    className="sky-icon-btn !h-8 !w-8 shrink-0 hover:!text-red-400"
                     title="Remove from offline library"
+                    aria-label="Remove from offline library"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
@@ -354,35 +355,35 @@ export const LibraryView: React.FC = () => {
         </section>
       )}
 
-      {/* Local Audio Files */}
+      {/* Local files */}
       {tab === "local" && (
         <section className="space-y-4">
-          <div className="sky-card flex flex-wrap items-center justify-between gap-3 rounded-xl p-5">
-            <div>
+          <div className="sky-panel flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+            <div className="min-w-0">
               <h3 className="text-base font-bold text-[var(--text-primary)]">
-                Local Music Storage
+                Local music storage
               </h3>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Select .mp3, .flac, .wav, .ogg, or .m4a files from your Windows
-                PC or Android device.
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                Select .mp3, .flac, .wav, .ogg or .m4a files from your Windows PC
+                or Android device.
               </p>
             </div>
             <button
               onClick={importLocalTracks}
-              className="inline-flex items-center gap-2 rounded-full bg-[#0EA5E9] px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-[#0EA5E9]/25 hover:bg-[#0284C7]"
+              className="sky-btn-primary px-4 py-2 text-xs"
             >
-              <FolderOpen className="h-4 w-4" />
-              Add Audio Files
+              <FolderOpen className="h-3.5 w-3.5" />
+              Add audio files
             </button>
           </div>
 
           {localTracks.length === 0 ? (
-            <div className="sky-card rounded-xl border border-dashed border-[var(--border-subtle)] p-10 text-center text-sm text-[var(--text-secondary)]">
-              No local audio files loaded yet. Click "Add Audio Files" above to
-              browse your storage.
+            <div className="sky-panel border border-dashed border-[var(--border-subtle)] p-10 text-center text-sm text-[var(--text-secondary)]">
+              No local audio files loaded yet. Click &ldquo;Add audio files&rdquo;
+              above to browse your storage.
             </div>
           ) : (
-            <div className="sky-card rounded-xl p-2">
+            <div className="sky-panel p-2">
               {localTracks.map((track, idx) => (
                 <TrackRow
                   key={track.id}

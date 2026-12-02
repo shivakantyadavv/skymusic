@@ -52,7 +52,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
       data-tv-scope="update"
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
     >
-      <div className="sky-surface-strong w-full max-w-md overflow-hidden rounded-2xl border border-[var(--border-subtle)] shadow-2xl">
+      <div className="sky-panel-solid w-full max-w-md overflow-hidden rounded-2xl border border-[var(--border-subtle)] shadow-2xl">
         {/* Top Accent Banner */}
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-gradient-to-r from-[#0EA5E9]/20 to-[#1DB954]/15 px-5 py-4">
           <div className="flex items-center gap-2.5">
@@ -125,7 +125,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               onClick={handleInstall}
               disabled={installing}
               data-tv-autofocus="true"
-              className="inline-flex items-center gap-2 rounded-full bg-[#1DB954] px-5 py-2 text-xs font-bold text-black shadow-lg transition hover:bg-[#1ed760] disabled:opacity-60"
+              className="sky-btn-primary px-5 py-2 text-xs disabled:opacity-60"
             >
               {installing ? (
                 <>
