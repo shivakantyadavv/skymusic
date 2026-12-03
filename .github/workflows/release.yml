@@ -199,7 +199,7 @@ jobs:
           fi
           printf '%s\n' "$NOTES" > final-assets/release-notes.md
 
-          node -e "
+          NOTES="$NOTES" SIG_CONTENT="$SIG_CONTENT" SETUP_FILE="$SETUP_FILE" node -e "
             const fs = require('fs');
             const latest = {
               version: '$SEMVER',
@@ -213,7 +213,7 @@ jobs:
               }
             };
             fs.writeFileSync('final-assets/latest.json', JSON.stringify(latest, null, 2) + '\n');
-          " NOTES="$NOTES" SIG_CONTENT="$SIG_CONTENT" SETUP_FILE="$SETUP_FILE"
+          "
 
       - name: Create & Publish GitHub Release
         uses: softprops/action-gh-release@v2

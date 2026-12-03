@@ -3,9 +3,13 @@
 A sleek, cross-platform multi-theme music player built with **Tauri v2**, **React**, **TypeScript**, **Tailwind CSS**, and **Vite** — running natively on **Windows 11** and **Android** from a single codebase.
 
 <!-- LATEST_VERSION_START -->
-> **Latest Release:** ![Version](https://img.shields.io/badge/version-v2.8-0EA5E9?style=flat-square) — Released on **2026-11-28**
+> **Latest Release:** ![Version](https://img.shields.io/badge/version-v2.8.1-0EA5E9?style=flat-square) — Released on **2026-12-03**
 
-- chore: update Skymusic app logo across Windows Desktop, Android/TV APK, and in-app UI
+- feat: premium UI redesign across Home, Search, Library, Settings, playlist, album, artist, Now Playing, Queue, and the player bar
+- feat: responsive layout with zero overlapping tabs, cards, or buttons on mobile, desktop, and TV
+- feat: smoother transitions, refined surfaces, and improved TV focus states
+- fix(android): edge-to-edge safe-area padding for system bars and display cutouts
+- fix(android): add adaptive launcher icon background color
 <!-- LATEST_VERSION_END -->
 
 ---
